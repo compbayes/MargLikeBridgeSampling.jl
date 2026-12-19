@@ -1,8 +1,8 @@
 # MargLikeBridgeSampling.jl
 
-[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://mattiasvillani.github.io/MargLikeBridgeSampling.jl/dev)
-[![Build Status](https://github.com/mattiasvillani/MargLikeBridgeSampling.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/mattiasvillani/MargLikeBridgeSampling.jl/actions/workflows/CI.yml?query=branch%3Amain)
-[![Coverage](https://codecov.io/gh/mattiasvillani/MargLikeBridgeSampling.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/mattiasvillani/MargLikeBridgeSampling.jl)
+[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://compbayes.github.io/MargLikeBridgeSampling.jl/dev)
+[![Build Status](https://github.com/compbayes/MargLikeBridgeSampling.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/compbayes/MargLikeBridgeSampling.jl/actions/workflows/CI.yml?query=branch%3Amain)
+[![Coverage](https://codecov.io/gh/compbayes/MargLikeBridgeSampling.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/compbayes/MargLikeBridgeSampling.jl)
 
 ## Description
 
@@ -17,9 +17,9 @@ The draws can come from any MCMC sampler, for example Turing, and the package ha
 on a probabilistic programming language. You supply a matrix of posterior draws on the
 unconstrained scale and the log posterior on the same scale, and get the estimated log marginal
 likelihood with its numerical standard error. The package was written for
-[PartialMarginalLikelihood.jl](https://github.com/mattiasvillani/PartialMarginalLikelihood.jl),
+[PartialMarginalLikelihood.jl](https://github.com/compbayes/PartialMarginalLikelihood.jl),
 and is a companion to
-[MargLikeGibbsOutput.jl](https://github.com/mattiasvillani/MargLikeGibbsOutput.jl).
+[MargLikeGibbsOutput.jl](https://github.com/compbayes/MargLikeGibbsOutput.jl).
 
 The package is under development and the interface may change.
 
@@ -50,7 +50,7 @@ likelihood.
 
 The package is not yet registered. Type `]` in the Julia REPL, followed by
 ```
-add https://github.com/mattiasvillani/MargLikeBridgeSampling.jl
+add https://github.com/compbayes/MargLikeBridgeSampling.jl
 ```
 
 ## Authors and contributors

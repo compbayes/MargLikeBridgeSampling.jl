@@ -14,12 +14,12 @@ DocMeta.setdocmeta!(MargLikeBridgeSampling, :DocTestSetup,
 
 makedocs(;
     sitename = "MargLikeBridgeSampling.jl",
-    repo = Remotes.GitHub("mattiasvillani", "MargLikeBridgeSampling.jl"),
+    repo = Remotes.GitHub("compbayes", "MargLikeBridgeSampling.jl"),
     modules = [MargLikeBridgeSampling],
     authors = "Mattias Villani",
     format = Documenter.HTML(;
         prettyurls = get(ENV, "CI", "false") == "true",
-        canonical = "https://mattiasvillani.github.io/MargLikeBridgeSampling.jl",
+        canonical = "https://compbayes.github.io/MargLikeBridgeSampling.jl",
         edit_link = "main",
     ),
     pages = [
@@ -31,4 +31,4 @@ makedocs(;
 )
 
 # Only deploys when run on CI, so this is a no-op when the docs are built locally
-deploydocs(; repo = "github.com/mattiasvillani/MargLikeBridgeSampling.jl.git", devbranch = "main")
+deploydocs(; repo = "github.com/compbayes/MargLikeBridgeSampling.jl.git", devbranch = "main")

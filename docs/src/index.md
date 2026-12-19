@@ -49,7 +49,7 @@ numerically integrated value.
 
 The package is not yet registered. Type `]` in the Julia REPL, followed by
 ```
-add https://github.com/mattiasvillani/MargLikeBridgeSampling.jl
+add https://github.com/compbayes/MargLikeBridgeSampling.jl
 ```
 
 ## Authors and contributors

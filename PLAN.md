@@ -1,7 +1,7 @@
 # MargLikeBridgeSampling.jl — plan
 
 This plan starts from §9 of the plan of
-[PartialMarginalLikelihood.jl](https://github.com/mattiasvillani/PartialMarginalLikelihood.jl)
+[PartialMarginalLikelihood.jl](https://github.com/compbayes/PartialMarginalLikelihood.jl)
 (PML below), which needs a bridge sampling estimator of the log marginal likelihood for its
 `Bridge` adapter (PML §7) and the paper's bridge sampling PML (Gustafsson and Villani, 2026,
 §5).
