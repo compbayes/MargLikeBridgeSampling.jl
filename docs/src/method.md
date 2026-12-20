@@ -129,7 +129,7 @@ The package was compared with the R package bridgesampling (1.2.1) and with
 [sqwayer/BridgeSampling.jl](https://github.com/sqwayer/BridgeSampling.jl) (0.2.1), on five
 conjugate models with iid and random walk Metropolis draws and 200 replications each. The
 script and the full results are in
-[`notes/m3-compare-references`](https://github.com/mattiasvillani/MargLikeBridgeSampling.jl/tree/main/notes/m3-compare-references).
+[`notes/m3-compare-references`](https://github.com/compbayes/MargLikeBridgeSampling.jl/tree/main/notes/m3-compare-references).
 
 - From the same log density ratios, the three implementations give the same estimate to
   about ``10^{-11}``.
@@ -138,7 +138,7 @@ script and the full results are in
 - The R package's `error_measures()`, which `summary()` prints as the percentage error,
   understates the error (0.46–0.74 of the actual standard deviation), since it multiplies the
   spectral density by ``\operatorname{Var}(f_2)`` once more. See
-  [`notes/r-bridgesampling-error-measures`](https://github.com/mattiasvillani/MargLikeBridgeSampling.jl/tree/main/notes/r-bridgesampling-error-measures).
+  [`notes/r-bridgesampling-error-measures`](https://github.com/compbayes/MargLikeBridgeSampling.jl/tree/main/notes/r-bridgesampling-error-measures).
 - BridgeSampling.jl fits the proposal to the even draws and evaluates the bridge at the odd
   draws. For autocorrelated draws these are far from independent, and the estimate is biased
   (up to 2.4 standard deviations for slowly mixing chains). Its error estimate is inflated for
