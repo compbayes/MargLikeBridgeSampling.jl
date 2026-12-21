@@ -21,6 +21,11 @@ likelihood with its numerical standard error. The package was written for
 and is a companion to
 [MargLikeGibbsOutput.jl](https://github.com/compbayes/MargLikeGibbsOutput.jl).
 
+The package is written from the papers and is not a port of the R package
+[bridgesampling](https://CRAN.R-project.org/package=bridgesampling) (Gronau, Singmann and
+Wagenmakers, 2020). It follows some of that package's defaults, and its results were checked
+against it.
+
 The package is under development and the interface may change.
 
 ## Example

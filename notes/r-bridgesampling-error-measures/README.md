@@ -24,6 +24,9 @@ three quarters of the actual Monte Carlo error.
 
 ## The code
 
+Quoted from `error_measures.bridge` in bridgesampling 1.2.1 (Gronau, Singmann and Wagenmakers;
+GPL ≥ 2), with our comments added. The quote is not covered by the MIT license of this repository.
+
 ```r
 f1 <- as.numeric(p_g/(s1 * p_g + s2 * g_g))      # at the proposal draws
 f2 <- as.numeric(g_p/(s1 * p_p + s2 * g_p))      # at the posterior draws

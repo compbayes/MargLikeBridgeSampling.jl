@@ -7,7 +7,7 @@
 # computation without the extra var(f2) factor, and with mcse_logml.
 
 .libPaths(c("~/R/library", .libPaths()))
-suppressPackageStartupMessages({library(bridgesampling); library(coda); library(Brobdingnag)})
+suppressPackageStartupMessages({library(bridgesampling); library(coda)})
 
 set.seed(1)
 n <- 20
@@ -17,14 +17,19 @@ logml_true <- sum(dnorm(y, 0, 1, log = TRUE)) + 0.5 * log(v) + m^2 / (2 * v)
 log_posterior <- function(theta, data) sum(dnorm(y, theta[1], 1, log = TRUE)) +
     dnorm(theta[1], 0, 1, log = TRUE)
 
-# error_measures.bridge with term2 = spectrum0(f2) / (N1 mean(f2)^2), i.e. without var(f2).
-corrected_cv <- function(b) {
-    e <- as.brob(exp(1)); ml <- e^b$logml
-    p_p <- e^b$q11 / ml; p_g <- e^b$q21 / ml; g_p <- e^b$q12; g_g <- e^b$q22
-    N1 <- length(p_p); N2 <- length(g_g); s1 <- N1 / (N1 + N2); s2 <- N2 / (N1 + N2)
-    f1 <- as.numeric(p_g / (s1 * p_g + s2 * g_g))
-    f2 <- as.numeric(g_p / (s1 * p_p + s2 * g_p))
-    sqrt(var(f1) / (N2 * mean(f1)^2) + spectrum0.ar(f2)$spec / (N1 * mean(f2)^2))
+# The NSE of log p̂(y) from the relative mean squared error of Frühwirth-Schnatter (2004), with the
+# long-run variance of f₂ in the second term, i.e. without the extra var(f₂). With
+# x = log(q/g) − log p̂(y) + log(s₁/s₂), f₁ = logistic(x)/s₁ and f₂ = logistic(−x)/s₂, and the
+# constants 1/s₁ and 1/s₂ cancel in the relative variances.
+corrected_nse <- function(b) {
+    npost <- length(b$q11)
+    nprop <- length(b$q21)
+    shift <- log(npost / nprop) - b$logml
+    atproposal <- plogis(b$q21 - b$q22 + shift)
+    atposterior <- plogis(b$q12 - b$q11 - shift)
+    relvar_proposal <- var(atproposal) / mean(atproposal)^2
+    relvar_posterior <- spectrum0.ar(atposterior)$spec / mean(atposterior)^2
+    sqrt(relvar_proposal / nprop + relvar_posterior / npost)
 }
 
 replications <- 200
@@ -33,7 +38,7 @@ res <- t(replicate(replications, {
     draws <- matrix(rnorm(ndraws, m, sqrt(v)), ncol = 1, dimnames = list(NULL, "mu"))
     b <- bridge_sampler(draws, log_posterior = log_posterior, data = NULL,
                         lb = c(mu = -Inf), ub = c(mu = Inf), silent = TRUE)
-    c(logml = b$logml, cv = error_measures(b)$cv, corrected = corrected_cv(b),
+    c(logml = b$logml, cv = error_measures(b)$cv, corrected = corrected_nse(b),
       mcse = b$mcse_logml)
 }))
 
