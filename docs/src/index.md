@@ -47,9 +47,11 @@ numerically integrated value.
 
 ## Installation
 
-The package is not yet registered. Type `]` in the Julia REPL, followed by
+The package is in the [CompBayesRegistry](https://github.com/compbayes/CompBayesRegistry),
+which must first be added to your Julia. Type `]` in the Julia REPL, followed by
 ```
-add https://github.com/compbayes/MargLikeBridgeSampling.jl
+registry add https://github.com/compbayes/CompBayesRegistry.git
+add MargLikeBridgeSampling
 ```
 
 ## Authors and contributors
