@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Linear regression with a Gibbs sampler · MargLikeBridgeSampling.jl</title><meta name="title" content="Linear regression with a Gibbs sampler · MargLikeBridgeSampling.jl"/><meta property="og:title" content="Linear regression with a Gibbs sampler · MargLikeBridgeSampling.jl"/><meta property="twitter:title" content="Linear regression with a Gibbs sampler · MargLikeBridgeSampling.jl"/><meta name="description" content="Documentation for MargLikeBridgeSampling.jl."/><meta property="og:description" content="Documentation for MargLikeBridgeSampling.jl."/><meta property="twitter:description" content="Documentation for MargLikeBridgeSampling.jl."/><meta property="og:url" content="https://compbayes.github.io/MargLikeBridgeSampling.jl/examples/nig_regression/"/><meta property="twitter:url" content="https://compbayes.github.io/MargLikeBridgeSampling.jl/examples/nig_regression/"/><link rel="canonical" href="https://compbayes.github.io/MargLikeBridgeSampling.jl/examples/nig_regression/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">MargLikeBridgeSampling.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../method/">Method</a></li><li><span class="tocitem">Examples</span><ul><li class="is-active"><a class="tocitem" href>Linear regression with a Gibbs sampler</a><ul class="internal"><li><a class="tocitem" href="#Data"><span>Data</span></a></li><li><a class="tocitem" href="#Model"><span>Model</span></a></li><li><a class="tocitem" href="#Gibbs-sampler"><span>Gibbs sampler</span></a></li><li><a class="tocitem" href="#Log-posterior-on-the-unconstrained-scale"><span>Log posterior on the unconstrained scale</span></a></li><li><a class="tocitem" href="#Estimate"><span>Estimate</span></a></li><li><a class="tocitem" href="#Diagnostics"><span>Diagnostics</span></a></li><li><a class="tocitem" href="#Numerical-standard-error"><span>Numerical standard error</span></a></li><li><a class="tocitem" href="#A-Bayes-factor"><span>A Bayes factor</span></a></li></ul></li><li><a class="tocitem" href="../logistic_regression/">Logistic regression with HMC</a></li></ul></li><li><a class="tocitem" href="../../api/">API</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Examples</a></li><li class="is-active"><a href>Linear regression with a Gibbs sampler</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Linear regression with a Gibbs sampler</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/compbayes/MargLikeBridgeSampling.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/compbayes/MargLikeBridgeSampling.jl/blob/main/examples/nig_regression.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Linear-regression-with-a-Gibbs-sampler"><a class="docs-heading-anchor" href="#Linear-regression-with-a-Gibbs-sampler">Linear regression with a Gibbs sampler</a><a id="Linear-regression-with-a-Gibbs-sampler-1"></a><a class="docs-heading-anchor-permalink" href="#Linear-regression-with-a-Gibbs-sampler" title="Permalink"></a></h1><p>This example estimates the marginal likelihood of a linear regression with a conjugate normal–inverse-χ² prior, from the draws of a Gibbs sampler. The marginal likelihood is known in closed form for this model, which checks the estimate. The example then compares two regressions by a Bayes factor.</p><pre><code class="language-julia hljs">using MargLikeBridgeSampling, Distributions, LinearAlgebra, Random, Statistics, Plots</code></pre><h2 id="Data"><a class="docs-heading-anchor" href="#Data">Data</a><a id="Data-1"></a><a class="docs-heading-anchor-permalink" href="#Data" title="Permalink"></a></h2><p>The prostate cancer data from <em>The Elements of Statistical Learning</em> (Hastie, Tibshirani and Friedman, 2009, Section 3.2.1), with all 97 observations. The response is <code>lpsa</code> in the last column, and the covariates are <code>lcavol</code>, <code>lweight</code>, <code>age</code>, <code>lbph</code>, <code>svi</code>, <code>lcp</code>, <code>gleason</code> and <code>pgg45</code>.</p><pre><code class="language-julia hljs">prostate = [
+    -0.579818 2.769459 50 -1.386294 0 -1.386294 6 0 -0.430783
+    -0.994252 3.319626 58 -1.386294 0 -1.386294 6 0 -0.162519
+    -0.510826 2.691243 74 -1.386294 0 -1.386294 7 20 -0.162519
+    -1.203973 3.282789 58 -1.386294 0 -1.386294 6 0 -0.162519
+    0.751416 3.432373 62 -1.386294 0 -1.386294 6 0 0.371564
+    -1.049822 3.228826 50 -1.386294 0 -1.386294 6 0 0.765468
+    0.737164 3.473518 64 0.615186 0 -1.386294 6 0 0.765468
+    0.693147 3.539509 58 1.536867 0 -1.386294 6 0 0.854415
+    -0.776529 3.539509 47 -1.386294 0 -1.386294 6 0 1.047319
+    0.223144 3.244544 63 -1.386294 0 -1.386294 6 0 1.047319
+    0.254642 3.604138 65 -1.386294 0 -1.386294 6 0 1.266948
+    -1.347074 3.598681 63 1.266948 0 -1.386294 6 0 1.266948
+    1.61343 3.022861 63 -1.386294 0 -0.597837 7 30 1.266948
+    1.477049 2.998229 67 -1.386294 0 -1.386294 7 5 1.348073
+    1.205971 3.442019 57 -1.386294 0 -0.430783 7 5 1.398717
+    1.541159 3.061052 66 -1.386294 0 -1.386294 6 0 1.446919
+    -0.415515 3.516013 70 1.244155 0 -0.597837 7 30 1.470176
+    2.288486 3.649359 66 -1.386294 0 0.371564 6 0 1.492904
+    -0.562119 3.267666 41 -1.386294 0 -1.386294 6 0 1.558145
+    0.182322 3.825375 70 1.658228 0 -1.386294 6 0 1.599388
+    1.147402 3.419365 59 -1.386294 0 -1.386294 6 0 1.638997
+    2.059239 3.501043 60 1.474763 0 1.348073 7 20 1.658228
+    -0.544727 3.37588 59 -0.798508 0 -1.386294 6 0 1.695616
+    1.781709 3.451574 63 0.438255 0 1.178655 7 60 1.713798
+    0.385262 3.6674 69 1.599388 0 -1.386294 6 0 1.731656
+    1.446919 3.124565 68 0.300105 0 -1.386294 6 0 1.766442
+    0.512824 3.719651 65 -1.386294 0 -0.798508 7 70 1.800058
+    -0.400478 3.865979 67 1.816452 0 -1.386294 7 20 1.816452
+    1.040277 3.128951 67 0.223144 0 0.04879 7 80 1.848455
+    2.409644 3.37588 65 -1.386294 0 1.619388 6 0 1.894617
+    0.285179 4.090169 65 1.962908 0 -0.798508 6 0 1.924249
+    0.182322 3.804438 65 1.704748 0 -1.386294 6 0 2.008214
+    1.275363 3.037354 71 1.266948 0 -1.386294 6 0 2.008214
+    0.00995 3.267666 54 -1.386294 0 -1.386294 6 0 2.021548
+    -0.01005 3.216874 63 -1.386294 0 -0.798508 6 0 2.047693
+    1.308333 4.11985 64 2.171337 0 -1.386294 7 5 2.085672
+    1.423108 3.657131 73 -0.579819 0 1.658228 8 15 2.157559
+    0.457425 2.374906 64 -1.386294 0 -1.386294 7 15 2.191654
+    2.660959 4.085136 68 1.373716 1 1.832581 7 35 2.213754
+    0.797507 3.013081 56 0.936093 0 -0.162519 7 5 2.277267
+    0.620576 3.141995 60 -1.386294 0 -1.386294 9 80 2.297573
+    1.442202 3.68261 68 -1.386294 0 -1.386294 7 10 2.307573
+    0.582216 3.865979 62 1.713798 0 -0.430783 6 0 2.327278
+    1.771557 3.896909 61 -1.386294 0 0.81093 7 6 2.374906
+    1.48614 3.409496 66 1.7492 0 -0.430783 7 20 2.521721
+    1.663926 3.392829 61 0.615186 0 -1.386294 7 15 2.553344
+    2.727853 3.995445 79 1.879465 1 2.656757 9 100 2.568788
+    1.163151 4.035125 68 1.713798 0 -0.430783 7 40 2.568788
+    1.745716 3.498022 43 -1.386294 0 -1.386294 6 0 2.591516
+    1.22083 3.568123 70 1.373716 0 -0.798508 6 0 2.591516
+    1.091923 3.993603 68 -1.386294 0 -1.386294 7 50 2.656757
+    1.660131 4.234831 64 2.073172 0 -1.386294 6 0 2.677591
+    0.512824 3.633631 64 1.492904 0 0.04879 7 70 2.68444
+    2.127041 4.121473 68 1.766442 0 1.446919 7 40 2.691243
+    3.15359 3.516013 59 -1.386294 0 -1.386294 7 5 2.704711
+    1.266948 4.280132 66 2.122262 0 -1.386294 7 15 2.718001
+    0.97456 2.865054 47 -1.386294 0 0.500775 7 4 2.788093
+    0.463734 3.764682 49 1.423108 0 -1.386294 6 0 2.794228
+    0.542324 4.178226 70 0.438255 0 -1.386294 7 20 2.806386
+    1.061257 3.851211 61 1.294727 0 -1.386294 7 40 2.81241
+    0.457425 4.524502 73 2.326302 0 -1.386294 6 0 2.841998
+    1.997418 3.719651 63 1.619388 1 1.909542 7 40 2.853592
+    2.775709 3.524889 72 -1.386294 0 1.558145 9 95 2.853592
+    2.034706 3.917011 66 2.008214 1 2.110213 7 60 2.882004
+    2.073172 3.623007 64 -1.386294 0 -1.386294 6 0 2.882004
+    1.458615 3.836221 61 1.321756 0 -0.430783 7 20 2.88759
+    2.022871 3.878466 68 1.783391 0 1.321756 7 70 2.92047
+    2.198335 4.050915 72 2.307573 0 -0.430783 7 10 2.962692
+    -0.446287 4.408547 69 -1.386294 0 -1.386294 6 0 2.962692
+    1.193922 4.780383 72 2.326302 0 -0.798508 7 5 2.972975
+    1.86408 3.593194 60 -1.386294 1 1.321756 7 60 3.013081
+    1.160021 3.341093 77 1.7492 0 -1.386294 7 25 3.037354
+    1.214913 3.825375 69 -1.386294 1 0.223144 7 20 3.056357
+    1.838961 3.236716 60 0.438255 1 1.178655 9 90 3.075006
+    2.999226 3.849083 69 -1.386294 1 1.909542 7 20 3.275256
+    3.14113 3.263849 68 -0.051293 1 2.420368 7 50 3.337547
+    2.010895 4.433789 72 2.122262 0 0.500775 7 60 3.392829
+    2.537657 4.354784 78 2.326302 0 -1.386294 7 10 3.435599
+    2.6483 3.582129 69 -1.386294 1 2.583998 7 70 3.457893
+    2.77944 3.823192 63 -1.386294 0 0.371564 7 50 3.513037
+    1.467874 3.070376 66 0.559616 0 0.223144 7 40 3.516013
+    2.513656 3.473518 57 0.438255 0 2.327278 7 60 3.530763
+    2.613007 3.888754 77 -0.527633 1 0.559616 7 30 3.565298
+    2.677591 3.838376 65 1.115142 0 1.7492 9 70 3.57094
+    1.562346 3.709907 60 1.695616 0 0.81093 7 30 3.587677
+    3.302849 3.51898 64 -1.386294 1 2.327278 7 60 3.630985
+    2.024193 3.731699 58 1.638997 0 -1.386294 6 0 3.680091
+    1.731656 3.369018 62 -1.386294 1 0.300105 7 30 3.712352
+    2.807594 4.718052 65 -1.386294 1 2.463853 7 60 3.984344
+    1.562346 3.69511 76 0.936093 1 0.81093 7 75 3.993603
+    3.246491 4.101817 68 -1.386294 0 -1.386294 6 0 4.029806
+    2.532903 3.677566 61 1.348073 1 -1.386294 7 15 4.129551
+    2.830268 3.876396 68 -1.386294 1 1.321756 7 60 4.385147
+    3.821004 3.896909 44 -1.386294 1 2.169054 7 40 4.684443
+    2.907447 3.396185 52 -1.386294 1 2.463853 7 10 5.143124
+    2.882564 3.77391 68 1.558145 1 1.558145 7 80 5.477509
+    3.471966 3.974998 68 0.438255 1 2.904165 7 20 5.582932
+]
+
+covariates = prostate[:, 1:8]
+standardized = (covariates .- mean(covariates; dims = 1)) ./ std(covariates; dims = 1)
+y = prostate[:, 9]
+X = [ones(length(y)) standardized]</code></pre><h2 id="Model"><a class="docs-heading-anchor" href="#Model">Model</a><a id="Model-1"></a><a class="docs-heading-anchor-permalink" href="#Model" title="Permalink"></a></h2><p>The regression is <span>$y = X\beta + \varepsilon$</span> with <span>$\varepsilon \sim N(0, \sigma^2 I_n)$</span>, and the conjugate prior is</p><p class="math-container">\[\beta \mid \sigma^2 \sim N(\beta_0, \sigma^2 \Omega_0^{-1}), \qquad
+\sigma^2 \sim \text{Inv-}\chi^2(\nu_0, \sigma_0^2).\]</p><p>With the covariates standardized, a prior centred at zero with <span>$\Omega_0 = 0.1 I$</span> is weakly informative.</p><pre><code class="language-julia hljs">prior(p) = (β₀ = zeros(p), Ω₀ = 0.1I(p), ν₀ = 5.0, σ₀² = 1.0)</code></pre><p>The marginal likelihood is a multivariate <span>$t$</span> density, <span>$y \sim t_{\nu_0}\big(X\beta_0, \sigma_0^2 (I_n + X \Omega_0^{-1} X^\top)\big)$</span>.</p><pre><code class="language-julia hljs">function exactlogmarglik(y, X, prior)
+    (; β₀, Ω₀, ν₀, σ₀²) = prior
+    Σ = Matrix(Symmetric(σ₀² * (I + X * (Ω₀ \ X&#39;))))
+    return logpdf(MvTDist(ν₀, X * β₀, Σ), y)
+end</code></pre><h2 id="Gibbs-sampler"><a class="docs-heading-anchor" href="#Gibbs-sampler">Gibbs sampler</a><a id="Gibbs-sampler-1"></a><a class="docs-heading-anchor-permalink" href="#Gibbs-sampler" title="Permalink"></a></h2><p>The posterior can be sampled directly, but we use a Gibbs sampler to get autocorrelated draws, as from most MCMC samplers. The full conditional posteriors are</p><p class="math-container">\[\begin{aligned}
+\beta \mid \sigma^2, y &amp;\sim N\big(\mu_n, \sigma^2 \Omega_n^{-1}\big), \qquad
+  \Omega_n = X^\top X + \Omega_0, \quad \mu_n = \Omega_n^{-1}(X^\top y + \Omega_0 \beta_0), \\
+\sigma^2 \mid \beta, y &amp;\sim \text{Inv-}\chi^2\Big(\nu_0 + n + p,\,
+  \frac{\nu_0 \sigma_0^2 + \lVert y - X\beta \rVert^2 + (\beta - \beta_0)^\top \Omega_0 (\beta - \beta_0)}
+       {\nu_0 + n + p}\Big).
+\end{aligned}\]</p><p>An <span>$\text{Inv-}\chi^2(\nu, s^2)$</span> distribution is <span>$\text{InverseGamma}(\nu/2, \nu s^2/2)$</span>.</p><pre><code class="language-julia hljs">invchisq(ν, s²) = InverseGamma(ν / 2, ν * s² / 2)
+
+function gibbs(rng, y, X, prior, ndraws; σ² = 1.0)
+    (; β₀, Ω₀, ν₀, σ₀²) = prior
+    n, p = size(X)
+    Ωₙ = X&#39;X + Ω₀
+    μₙ = Ωₙ \ (X&#39;y + Ω₀ * β₀)
+    Lₙ = cholesky(Symmetric(Ωₙ)).U   # β = μₙ + σ Lₙ⁻¹ z has covariance σ² Ωₙ⁻¹
+    draws = zeros(ndraws, p + 1)
+    for i in 1:ndraws
+        β = μₙ + sqrt(σ²) * (Lₙ \ randn(rng, p))
+        ssr = sum(abs2, y - X * β) + dot(β - β₀, Ω₀ * (β - β₀))
+        σ² = rand(rng, invchisq(ν₀ + n + p, (ν₀ * σ₀² + ssr) / (ν₀ + n + p)))
+        draws[i, :] = [β; log(σ²)]
+    end
+    return draws
+end</code></pre><p>The draws are stored as <span>$\theta = (\beta, \log \sigma^2)$</span>, since <code>bridgesampling</code> needs draws on the unconstrained scale.</p><h2 id="Log-posterior-on-the-unconstrained-scale"><a class="docs-heading-anchor" href="#Log-posterior-on-the-unconstrained-scale">Log posterior on the unconstrained scale</a><a id="Log-posterior-on-the-unconstrained-scale-1"></a><a class="docs-heading-anchor-permalink" href="#Log-posterior-on-the-unconstrained-scale" title="Permalink"></a></h2><p><code>bridgesampling</code> needs the unnormalized log posterior <span>$\log p(y \mid \theta) + \log p(\theta)$</span> with all normalizing constants, as a function of <span>$\theta = (\beta, \log \sigma^2)$</span>. The prior is on <span>$\sigma^2$</span>, so the log Jacobian <span>$\log \sigma^2$</span> of the transformation is added.</p><pre><code class="language-julia hljs">function logposterior(θ, y, X, prior)
+    (; β₀, Ω₀, ν₀, σ₀²) = prior
+    β, logσ² = θ[1:end-1], θ[end]
+    σ² = exp(logσ²)
+    loglik = logpdf(MvNormal(X * β, σ² * I), y)
+    logprior = logpdf(MvNormal(β₀, σ² * inv(Ω₀)), β) + logpdf(invchisq(ν₀, σ₀²), σ²)
+    return loglik + logprior + logσ²
+end</code></pre><h2 id="Estimate"><a class="docs-heading-anchor" href="#Estimate">Estimate</a><a id="Estimate-1"></a><a class="docs-heading-anchor-permalink" href="#Estimate" title="Permalink"></a></h2><p>10 000 Gibbs draws after a burn-in of 1000:</p><pre><code class="language-julia hljs">rng = Xoshiro(2026)
+p = size(X, 2)
+draws = gibbs(rng, y, X, prior(p), 11_000)[1001:end, :]
+plot(exp.(draws[1:1000, end]); label = &quot;&quot;, xlabel = &quot;iteration&quot;, ylabel = &quot;σ²&quot;, color = :gray30)</code></pre><img src="dc1e7fbb.svg" alt="Example block output"/><p><code>bridgesampling</code> takes the draws and the log posterior as a function of <span>$\theta$</span> alone, so the data and the prior are closed over:</p><pre><code class="language-julia hljs">estimate = bridgesampling(rng, draws, θ -&gt; logposterior(θ, y, X, prior(p)))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">BridgeEstimate(log marginal likelihood = -130.788, NSE = 0.0032)</code></pre><p>The estimate agrees with the exact log marginal likelihood</p><pre><code class="language-julia hljs">exact = exactlogmarglik(y, X, prior(p))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">-130.78858480182112</code></pre><p>to within a fraction of an NSE:</p><pre><code class="language-julia hljs">round((estimate.logmarglik - exact) / estimate.nse; digits = 2)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">0.19</code></pre><h2 id="Diagnostics"><a class="docs-heading-anchor" href="#Diagnostics">Diagnostics</a><a id="Diagnostics-1"></a><a class="docs-heading-anchor-permalink" href="#Diagnostics" title="Permalink"></a></h2><p>The estimate is reliable when the proposal resembles the posterior. Then the log density ratios <span>$l_1 = \log q(\theta) - \log g(\theta)$</span> at the posterior draws and <span>$l_2$</span> at the proposal draws, where <span>$q$</span> is the unnormalized posterior and <span>$g$</span> the proposal density, have similar distributions, centred near <span>$\log p(y)$</span>:</p><pre><code class="language-julia hljs">histogram(estimate.l₁; normalize = true, label = &quot;l₁ (posterior draws)&quot;, alpha = 0.5,
+    color = :steelblue, linecolor = :white)
+histogram!(estimate.l₂; normalize = true, label = &quot;l₂ (proposal draws)&quot;, alpha = 0.5,
+    color = :darkorange, linecolor = :white)
+vline!([exact]; label = &quot;exact log p(y)&quot;, color = :black, linewidth = 2)</code></pre><img src="d980a164.svg" alt="Example block output"/><h2 id="Numerical-standard-error"><a class="docs-heading-anchor" href="#Numerical-standard-error">Numerical standard error</a><a id="Numerical-standard-error-1"></a><a class="docs-heading-anchor-permalink" href="#Numerical-standard-error" title="Permalink"></a></h2><p>The NSE accounts for the autocorrelation of the draws. Over independent Gibbs runs, the spread of the estimates agrees with the reported NSE:</p><pre><code class="language-julia hljs">replications = map(1:100) do _
+    draws = gibbs(rng, y, X, prior(p), 11_000)[1001:end, :]
+    bridgesampling(rng, draws, θ -&gt; logposterior(θ, y, X, prior(p)))
+end
+map(x -&gt; round(x; sigdigits = 2), (sd = std(e.logmarglik for e in replications),
+    meanNSE = mean(e.nse for e in replications)))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(sd = 0.003, meanNSE = 0.0032)</code></pre><h2 id="A-Bayes-factor"><a class="docs-heading-anchor" href="#A-Bayes-factor">A Bayes factor</a><a id="A-Bayes-factor-1"></a><a class="docs-heading-anchor-permalink" href="#A-Bayes-factor" title="Permalink"></a></h2><p>The marginal likelihood compares models. A regression with only <code>lcavol</code>, <code>lweight</code> and <code>svi</code> (columns 2, 3 and 6 of <code>X</code>) against the full regression:</p><pre><code class="language-julia hljs">Xsmall = X[:, [1, 2, 3, 6]]
+psmall = size(Xsmall, 2)
+drawssmall = gibbs(rng, y, Xsmall, prior(psmall), 11_000)[1001:end, :]
+small = bridgesampling(rng, drawssmall, θ -&gt; logposterior(θ, y, Xsmall, prior(psmall)))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">BridgeEstimate(log marginal likelihood = -118.577, NSE = 0.0022)</code></pre><p>The log Bayes factor of the small model against the full model, with its NSE (the two estimates are independent):</p><pre><code class="language-julia hljs">map(x -&gt; round(x; digits = 4), (logBF = small.logmarglik - estimate.logmarglik,
+    nse = hypot(small.nse, estimate.nse),
+    exact = exactlogmarglik(y, Xsmall, prior(psmall)) - exact))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(logBF = 12.2111, nse = 0.0039, exact = 12.2123)</code></pre><p>The data favour the small model. The NSE is far smaller than the log Bayes factor, so the conclusion does not depend on the Monte Carlo error.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../method/">« Method</a><a class="docs-footer-nextpage" href="../logistic_regression/">Logistic regression with HMC »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 24 December 2026 22:41">Thursday 24 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
