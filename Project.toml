@@ -1,6 +1,6 @@
 name = "MargLikeBridgeSampling"
 uuid = "c50bb040-c769-4b54-9614-3999bb4419dd"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Mattias Villani"]
 
 [deps]

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.1] - 2026-12-24
 ### Added
 - `pairednse(coefficients, estimates)`: the NSE of a linear combination of estimates from runs
   with common random numbers, from the paired proposal and posterior draws. `BridgeEstimate`
