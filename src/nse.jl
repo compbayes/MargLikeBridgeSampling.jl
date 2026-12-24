@@ -1,5 +1,6 @@
-# The relative mean squared error of the bridge sampling estimate of p(y) (Frühwirth-Schnatter,
-# 2004; Gronau et al., 2017, eq. 17), which is approximately the variance of log p̂(y):
+# The NSE is the square root of the relative mean squared error of the bridge sampling estimate
+# of p(y) (Frühwirth-Schnatter, 2004; Gronau et al., 2017, eq. 17), which is approximately the
+# variance of log p̂(y):
 #
 #   RE² = Var_g(f₁)/(N₂ E_g(f₁)²) + ρ_f₂(0) Var_post(f₂)/(N₁ E_post(f₂)²),
 #
@@ -7,15 +8,76 @@
 # f₂ = g(θ)/(s₁ p̂(θ | y) + s₂ g(θ)) at the posterior draws, p̂(θ | y) = q(θ)/p̂(y), and ρ_f₂(0)
 # the normalized spectral density of f₂ at frequency zero, so that ρ_f₂(0) Var(f₂) = 2πS_f₂(0)
 # is the long-run variance of f₂. (The R package bridgesampling multiplies the unnormalized
-# 2πS_f₂(0) by Var(f₂) once more.) Both f's are bounded, by 1/s₁ and 1/s₂, and are computed
-# from the log density ratios without overflow. The approximation holds for any weights s₁ and
-# s₂ = 1 − s₁ in the bridge function, so also for the effective sample size weights.
-function relativemse(l₁, l₂, logml, s₁, lags)
-    N₁, N₂ = length(l₁), length(l₂)
+# 2πS_f₂(0) by Var(f₂) once more.) The approximation holds for any weights s₁ and s₂ = 1 − s₁
+# in the bridge function, so also for the effective sample size weights.
+#
+# It comes from the delta method: p̂(y) is the ratio of a mean of f₁ over the proposal draws
+# and a mean of f₂ over the posterior draws (times p̂(y)), so to first order
+#
+#   log p̂(y) − log p(y) ≈ mean(f₁/E(f₁)) − mean(f₂/E(f₂)),
+#
+# a mean over the proposal draws minus a mean over the posterior draws, which are independent.
+# errorterms returns these terms, and termsnse the standard error of the difference of their
+# means.
+
+# The terms f₁/E(f₁) at the proposal draws and f₂/E(f₂) at the posterior draws. Both f's are
+# bounded, by 1/s₁ and 1/s₂, and are computed from the log density ratios without overflow.
+function errorterms(l₁, l₂, logml, s₁)
     logs₁, logs₂ = log(s₁), log1p(-s₁)
     f₁ = [exp(x - logaddexp(logs₁ + x, logs₂)) for x in l₂ .- logml]
     f₂ = [exp(-logaddexp(logs₁ + x, logs₂)) for x in l₁ .- logml]
-    return var(f₁) / (N₂ * mean(f₁)^2) + spectrum0(f₂, lags) / (N₁ * mean(f₂)^2)
+    return (proposal = f₁ ./ mean(f₁), posterior = f₂ ./ mean(f₂))
+end
+
+errorterms(e::BridgeEstimate) = errorterms(e.l₁, e.l₂, e.logmarglik, e.s₁)
+
+# The standard error of mean(terms.proposal) − mean(terms.posterior): the proposal draws are
+# independent, and the posterior draws autocorrelated.
+termsnse(terms, lags) = sqrt(var(terms.proposal) / length(terms.proposal) +
+                             spectrum0(terms.posterior, lags) / length(terms.posterior))
+
+"""
+    pairednse(coefficients, estimates::AbstractVector{<:BridgeEstimate})
+
+The numerical standard error of the linear combination `∑ₖ cₖ log p̂ₖ` of estimates from runs
+with common random numbers: every run started from the same random number state, so that
+posterior draw `i` of one run and posterior draw `i` of another used the same random numbers,
+and likewise for the proposal draws. Their errors are then correlated, and the NSEs of the
+estimates do not add.
+
+To first order, the error of each estimate is the mean of one term per proposal draw minus the
+mean of one term per posterior draw (see the Method page). The combination is formed draw by
+draw for each kind of draw, and the NSE is the standard error of the difference of the two
+means, with the same spectral density estimate (`lags`) as the estimates' own NSEs. This is the
+standard error of the mean of paired differences. For one estimate and `coefficients = [1]`, it
+is the estimate's own `nse`.
+
+The estimates need the same numbers of posterior and proposal draws and the same `lags`. The
+NSE assumes that the paired terms are correlated only at short lags. If the runs fall out of
+step, for example because a rejection sampler takes more random numbers in one of them, the
+NSE can overstate the error, up to the NSE of independent runs.
+
+# Examples
+The PML `log p̂(y) − log p̂(y_train)` from the same random number state:
+```julia
+function estimate(y)          # every run starts from the same state of rng
+    runrng = copy(rng)
+    return bridgesampling(runrng, sampler(runrng, y), θ -> logposterior(θ, y))
+end
+pairednse([1, -1], [estimate(y), estimate(y_train)])
+```
+"""
+function pairednse(coefficients, estimates::AbstractVector{<:BridgeEstimate})
+    length(coefficients) == length(estimates) ||
+        throw(ArgumentError("there must be one coefficient per estimate"))
+    allequal(length(e.l₁) for e in estimates) && allequal(length(e.l₂) for e in estimates) ||
+        throw(ArgumentError("the estimates must have the same numbers of draws"))
+    allequal(e.lags for e in estimates) ||
+        throw(ArgumentError("the estimates must have the same lags"))
+    terms = errorterms.(estimates)
+    combined = (proposal = sum(c * t.proposal for (c, t) in zip(coefficients, terms)),
+                posterior = sum(c * t.posterior for (c, t) in zip(coefficients, terms)))
+    return termsnse(combined, first(estimates).lags)
 end
 
 # Newey–West estimate of 2πS(0), the spectral density of x at frequency zero, with Bartlett
