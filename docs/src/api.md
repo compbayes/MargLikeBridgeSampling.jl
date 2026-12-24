@@ -12,6 +12,7 @@ MargLikeBridgeSampling
 ```@docs
 bridgesampling
 BridgeEstimate
+pairednse
 ```
 
 ## Proposals

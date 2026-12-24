@@ -12,6 +12,11 @@ The log marginal likelihood estimate returned by [`bridgesampling`](@ref).
 - `proposal`: the fitted proposal distribution.
 - `l₁`, `l₂`: the log density ratios `log q(θ) − log g(θ)` at the posterior draws and at the
   proposal draws, where `q` is the unnormalized posterior and `g` the proposal density.
+- `s₁`: the weight of the posterior draws in the bridge function.
+- `lags`: the spectral density estimate in the NSE, `nothing` for the autoregression.
+
+`l₁`, `l₂` and `s₁` determine the terms whose means carry the error of `logmarglik`, which
+[`pairednse`](@ref) uses to combine estimates from runs with common random numbers.
 """
 struct BridgeEstimate{P}
     logmarglik::Float64
@@ -21,6 +26,8 @@ struct BridgeEstimate{P}
     proposal::P
     l₁::Vector{Float64}
     l₂::Vector{Float64}
+    s₁::Float64
+    lags::Union{Nothing,Int}
 end
 
 """
@@ -111,8 +118,8 @@ function bridgesampling(rng::AbstractRNG, draws::AbstractMatrix, logposterior;
     s₁ = neff / (neff + nproposal)
     logml, iterations, converged = iterativescheme(l₁, l₂, s₁; tol, maxiter)
     converged || @warn "Bridge sampling did not converge in $maxiter iterations."
-    nse = sqrt(relativemse(l₁, l₂, logml, s₁, lags))
-    return BridgeEstimate(logml, nse, iterations, converged, g, l₁, l₂)
+    nse = termsnse(errorterms(l₁, l₂, logml, s₁), lags)
+    return BridgeEstimate(logml, nse, iterations, converged, g, l₁, l₂, s₁, lags)
 end
 
 # The draws the proposal is fitted to, and the draws the bridge is evaluated at.

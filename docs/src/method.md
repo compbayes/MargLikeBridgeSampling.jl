@@ -123,6 +123,35 @@ estimate with that many lags instead. It understates the NSE for autocorrelated 
 0.35–0.77 of the actual standard deviation, against 0.83–1.02 for the autoregressive estimate
 (see the comparison below).
 
+### Estimates from common random numbers
+
+The relative mean squared error comes from the delta method. The estimate of ``p(y)`` is a
+ratio of a mean of ``f_1`` over the proposal draws and a mean of ``f_2`` over the posterior
+draws, so to first order
+
+```math
+\log \hat p(y) - \log p(y) \approx \frac{1}{N_2} \sum_j \frac{f_1(\tilde\theta_j)}{E_g(f_1)}
+  - \frac{1}{N_1} \sum_i \frac{f_2(\theta_i)}{E_{p(\theta \mid y)}(f_2)},
+```
+
+one term per proposal draw ``\tilde\theta_j`` and one per posterior draw ``\theta_i``. The two
+means are independent, and their variances are the two terms of ``\mathrm{RE}^2``.
+
+A difference of log marginal likelihoods for heavily overlapping data, such as
+``\log \hat p(y) - \log \hat p(y_{1:t})``, is much more accurate if both runs start from the
+same random number state. Their errors are then positively correlated and largely cancel, but
+their standard errors no longer add in quadrature. [`pairednse`](@ref) gives the numerical
+standard error of any linear combination ``\sum_k c_k \log \hat p_k`` of such estimates. Draw
+``i`` of each run used the same random numbers, so the draws come in pairs, as in a paired
+comparison of two means: the combination is formed draw by draw, separately for the proposal
+and the posterior draws, and its standard error comes from the two series as above.
+
+This needs the runs to stay in step. A rejection sampler can take more random numbers in one
+run than in another, after which the draws of the two runs no longer line up. Such a run has a
+larger error, but also a larger paired NSE: with exact draws from a normal–inverse-gamma
+posterior, whose gamma sampler has a rejection step, the errors divided by their paired NSEs
+had a root mean square of about one over 300 runs.
+
 ## Comparison with other implementations
 
 The package was compared with the R package bridgesampling (1.2.1) and with

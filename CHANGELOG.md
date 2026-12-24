@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- `pairednse(coefficients, estimates)`: the NSE of a linear combination of estimates from runs
+  with common random numbers, from the paired proposal and posterior draws. `BridgeEstimate`
+  gains the fields `s₁` and `lags`, and the NSE of a single estimate is computed by the same
+  code (`errorterms` and `termsnse` replace `relativemse`).
+
 ## [0.1.0] - 2026-12-20
 ### Added
 - Package skeleton: module, tests, CI, CompatHelper, TagBot, the documentation setup and the plan

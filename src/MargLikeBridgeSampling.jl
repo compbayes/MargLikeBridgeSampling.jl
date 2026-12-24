@@ -26,5 +26,6 @@ include("bridge.jl")
 export bridgesampling, BridgeEstimate
 
 include("nse.jl")
+export pairednse
 
 end
